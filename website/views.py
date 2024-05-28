@@ -12,8 +12,10 @@ views = Blueprint('views', __name__)
 @views.route('/')
 def home():
     items = Product.query.filter_by(flash_sale=True)
+    return render_template('home.html', items=items, cart=Cart.query.filter_by(customer_link=current_user.id).all()
+    if current_user.is_authenticated else [])
 
-    return render_template('home.html', items=items)
+
 
 @views.route('/add-to-cart/<int:item_id>')
 @login_required
@@ -45,4 +47,16 @@ def add_to_cart(item_id):
         flash(f'{new_cart_item.product.product_name} has not been added to cart')
 
     return redirect(request.referrer)
+
+@views.route('/cart')
+@login_required
+def show_cart():
+    cart = Cart.query.filter_by(customer_link=current_user.id).all()
+    amount = 0
+    for item in cart:
+        amount += item.product.current_price * item.quantity
+
+    return render_template('cart.html', cart=cart, amount=amount, total=amount+200)
+
+
 
